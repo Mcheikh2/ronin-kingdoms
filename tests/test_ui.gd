@@ -384,6 +384,7 @@ func test_ledgers_and_map_views(t) -> void:
 	_key(game, KEY_C)
 	t.check(game.overlay.show_chains, "C shows the production chains")
 	await t.process_frame
+	t.near(game.ground._season_shown, game.ground._season_value(), 0.001, "the ground still shows an old season after 340 days stepped at once")
 	var tags: Array[Dictionary] = game.overlay._tags
 	t.check(tags.size() >= 10, "the chain view tags the workplaces' output")
 	var covered := 0

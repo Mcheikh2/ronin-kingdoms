@@ -39,10 +39,15 @@ func bind(s: KSim) -> void:
 	_mat.set_shader_parameter("map_size", Vector2(t.w, t.h))
 	_mat.set_shader_parameter("tile_px", TILE)
 	_mat.set_shader_parameter("flow_dir", -1.0 if t.river_axis_flip else 1.0)
+	_last_day = sim.day
+	settle()
+
+
+## Show the current day's season, snow and flood at once instead of easing towards them.
+func settle() -> void:
 	_season_shown = _season_value()
 	_snow_shown = sim.weather.snow
 	_flood_shown = 1.0 if sim.weather.flooding(sim.day) else 0.0
-	_last_day = sim.day
 	_push_uniforms()
 
 
@@ -58,8 +63,14 @@ func _process(delta: float) -> void:
 	if sim == null:
 		return
 	if sim.day != _last_day:
+		# Play moves at most three days a frame; a longer jump (days stepped at once by the screenshot
+		# tour or the debug key) would otherwise ease for seconds from a season long gone.
+		var jumped := absi(sim.day - _last_day) > 3
 		_last_day = sim.day
 		_refresh_trees()
+		if jumped:
+			settle()
+			return
 	var k := clampf(delta * 1.5, 0.0, 1.0)
 	_season_shown = _approach_season(_season_shown, _season_value(), k)
 	_snow_shown = lerpf(_snow_shown, sim.weather.snow, k)

@@ -21,13 +21,15 @@ func _wait_atlas() -> void:
 		await get_tree().process_frame
 
 
-## Run days in chunks so the window keeps drawing.
+## Run days in chunks so the window keeps drawing. The ground then shows the day reached at once: its
+## season colours ease over about a second of real time, which a tour that runs a day a frame outpaces.
 func _days(n: int, ap: KAutoplay) -> void:
 	var left := n
 	while left > 0:
 		var k := mini(left, 30)
 		game.step_days(k, ap)
 		left -= k
+		game.ground.settle()
 		await get_tree().process_frame
 
 

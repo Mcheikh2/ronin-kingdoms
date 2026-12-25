@@ -70,7 +70,7 @@ flowchart LR
 ### Time
 
 One tick is one day. A season is 30 days and a year 120 days (spring, summer, autumn, winter). The game
-runs whole days through Ronin Sim's `RoninClock` (one tick a second at scale 1, at most two ticks a frame)
+runs whole days through Ronin Sim's `RoninClock` (one tick a second at scale 1, at most three ticks a frame)
 with a time scale of 0.6, 1.5 or 4 days a second. The simulation never sees frame time, so the same
 commands give the same town at any speed and on any machine.
 
@@ -144,7 +144,8 @@ sentence (truncated, not a Ronin: Kingdoms save, made by a newer version, damage
 * **`KGroundView`**: one sprite whose texture is a per-tile data image (one texel per tile) and whose
   shader embroiders it: linen weave, stitched meadow, cross-stitched trees, water in running stitches, rock
   hatching, contour lines, season colours, snow, flood and the soil view. The data image is rebuilt only
-  when trees change; season and weather are shader parameters.
+  when trees change; season and weather are shader parameters that ease towards the day's values over about
+  a second, except after a jump of more than three days (days stepped at once), which is shown at once.
 * **`KArtAtlas`**: every building at every level, each field stage, road pieces, walkers, smoke puffs,
   markers and the border band are embroidered once, at twice the map's scale, into a `SubViewport`. The map
   then draws each as one textured rectangle. This took a late town from 2,600-3,800 draw calls and
