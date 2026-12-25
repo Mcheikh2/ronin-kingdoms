@@ -31,7 +31,7 @@ Code is MIT, original assets CC BY 4.0. Status: **playable slice** (see [Status]
 | ![Early village](docs/screenshots/03-early-village.png) | ![Production chains](docs/screenshots/04-production-chains.png) |
 | Year 2: streets, houses, fields and mills | Production chains (C): flows and output per day |
 | ![Winter](docs/screenshots/05-winter.png) | ![Market and prices](docs/screenshots/06-market-and-prices.png) |
-| Winter: snow, chimney smoke, frozen work | Market and prices (F1): stock, prices, trade orders |
+| Winter: snow on roofs and fields, chimney smoke | Market and prices (F1): stock, prices, trade orders |
 | ![Council petition](docs/screenshots/07-council-petition.png) | ![Charters](docs/screenshots/08-charters.png) |
 | The council waits for your answer | Charters (F3): the duke's terms for a city |
 | ![City charter](docs/screenshots/09-city-charter.png) | ![Chronicle](docs/screenshots/11-chronicle-charts.png) |
