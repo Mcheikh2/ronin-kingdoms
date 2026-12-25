@@ -131,6 +131,13 @@ func test_title_screen_boots(t) -> void:
 	for k in 12:
 		await t.process_frame
 	t.check(game.sim.day > d0, "the title's valley does not move on (day %d -> %d)" % [d0, game.sim.day])
+	# The backdrop plays on past an end of its game instead of standing still behind the title.
+	game.sim.progress._end(KProgression.OUTCOME_FAMINE, game.sim.day)
+	d0 = game.sim.day
+	for k in 12:
+		await t.process_frame
+	t.check(game.sim.day > d0, "the title's valley stopped at the end of its game (day %d -> %d)" % [d0, game.sim.day])
+	t.eq(game.menus.current(), "main", "the backdrop's end showed an end screen over the title")
 	t.check(game.menus.seed_text().is_valid_int(), "the seed field holds a number")
 	_key(game, KEY_ESCAPE)
 	t.eq(game.menus.current(), "main", "Esc on the title screen opened something")

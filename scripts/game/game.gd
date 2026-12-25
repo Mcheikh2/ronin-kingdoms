@@ -18,7 +18,9 @@ const AUTOSAVE := "autosave"
 const TILE := 24.0
 const ZOOM_MIN := 0.45
 const ZOOM_MAX := 2.2
-const MENU_SEED := 20261225
+## The title's backdrop valley: the scripted player grows it for 25 years without an end (the earlier
+## seed 20261225 starved in its second summer, a few seconds after the title appeared).
+const MENU_SEED := 2
 
 const TOOL_SELECT := KOverlayView.TOOL_SELECT
 const TOOL_ROAD := KOverlayView.TOOL_ROAD
@@ -177,9 +179,12 @@ func _process(delta: float) -> void:
 	if sim == null:
 		return
 	if mode == MODE_MENU:
-		# The title's valley lives: the autoplayer founds a village behind the menu.
+		# The title's valley lives: the autoplayer founds a village behind the menu, and plays on past an
+		# end (as a player may) so the backdrop never stands still.
 		var t0 := Time.get_ticks_usec()
-		if Engine.get_process_frames() % 2 == 0 and not sim.game_over() and not tour_hold:
+		if sim.game_over():
+			sim.progress.continued = true
+		if Engine.get_process_frames() % 2 == 0 and not tour_hold:
 			backdrop_autoplay.step(sim)
 			sim.step_day()
 		tick_times.push(float(Time.get_ticks_usec() - t0))
