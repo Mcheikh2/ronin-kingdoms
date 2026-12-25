@@ -13,7 +13,7 @@ balance proposals, fixes and new content are all welcome.
   godot --headless --path . -s res://tests/run_tests.gd
   ```
 
-  All 55 tests should pass. The exit code is the number of failed tests.
+  All 59 tests should pass. The exit code is the number of failed tests.
 * Read [ARCHITECTURE.md](ARCHITECTURE.md) and skim [docs/DECISIONS.md](docs/DECISIONS.md): many things
   that look odd (town-wide stores, the treasury allowed into debt, hiring every fifth day) are deliberate.
 
@@ -53,7 +53,7 @@ godot --path . --resolution 1600x900 -- --ronin-shots="/absolute/folder"
 ## Pull requests
 
 * One topic per pull request, with a short description of what changed for the player.
-* Include the test output (`55 passed, 0 failed` or the new count).
+* Include the test output (`59 passed, 0 failed` or the new count).
 * Update `CHANGELOG.md` under "Unreleased", and `docs/DECISIONS.md` if you made a design choice.
 * By contributing you agree that your code is released under the MIT licence and your artwork or sound
   under CC BY 4.0.

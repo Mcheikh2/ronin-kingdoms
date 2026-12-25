@@ -141,3 +141,36 @@ measurements at the end.
 workplaces covered one another. When the view is rebuilt (each day, or when buildings change), a tag that would cover one placed
 before it moves up or down by whole tag heights (up to three) until it is clear. The interface test
 checks that no two tags overlap in a village of a year and more.
+
+## Independent review (2026-12-25)
+
+Decisions taken by the review agent (wave 2) while checking the builder's claims; VERIFICATION.md has the
+evidence.
+
+**D-29. Settings are checked line by line, not by words.** The word check (`Object(`, `Resource(`, ...)
+was bypassed by `Object (`, a tab or a `;` comment between the name and its bracket, all of which Godot's
+parser accepts, and `Resource ("user://x.gd")` loaded a script and ran its `_static_init` when the game
+started. Godot offers no ConfigFile mode that refuses objects, so the game now accepts only the shapes it
+writes itself (numbers, booleans, plain strings, `Vector2i`) and refuses the whole file otherwise. A
+hand-edited file with comments, spaces or Windows line ends still loads.
+
+**D-30. The ground settles after a jump of days.** Play moves at most three days a frame, so a longer jump
+only comes from days stepped at once (the tour, the debug key). Then the season, snow and flood are shown
+at once instead of eased; normal play keeps the gentle easing. The tour also settles the ground after each
+of its steps, because its winter search steps one day a frame and would otherwise outrun the easing.
+
+**D-31. The title's backdrop is seed 2 and plays on.** The scripted player starved on the old seed
+(20261225) on day 166. Seed 2 grew for 25 years in the review's soak without an end (about 590 people). If
+the backdrop's game ends anyway it plays on, as a player may, so the title never shows a frozen valley.
+
+**D-32. Narrow windows get a smaller interface, not a cut bar.** The top bar needs about 1,480 interface
+pixels in a grown village. Rather than redesigning it, the interface is drawn at the largest 5% step that
+fits (85% at 1280, 90% at 1366; a chosen 125% or 150% is kept only as far as it fits). The steps keep the
+size from changing as figures grow by a digit.
+
+**D-33. Balance and debt are described, not changed.** The soak showed the scripted player winning the
+city charter on 2 of 13 valleys in 13 years and starving on 3, and the treasury reaching -882 gold
+although wages stop at -200 (a day's wages are paid whole). Changing the balance or the wage rule would
+change every determinism figure and the tests' milestones and needs games by people to judge, so the
+review corrected the documents and left the numbers as open issues.
+

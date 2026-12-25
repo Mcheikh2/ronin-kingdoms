@@ -5,7 +5,7 @@
 # below (download, unzip, paths) are untested.
 #
 # Jobs:
-#   test   import the project, run the 55 headless tests (the exit code is the number of failures) and the
+#   test   import the project, run the 59 headless tests (the exit code is the number of failures) and the
 #          headless example twice, checking that both runs print the same state hash
 #   bench  a quick tick benchmark as a smoke check; its numbers are uploaded, never compared
 name: ci

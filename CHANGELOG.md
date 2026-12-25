@@ -5,7 +5,40 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Nothing yet.
+Fixes from the independent review of 2026-12-25 (VERIFICATION.md).
+
+### Security
+
+* `user://settings.cfg` is now checked line by line before Godot parses it: only blank lines, `;`
+  comments, `[section]` headers and `key = value` with a number, `true`/`false`, a plain string or a
+  `Vector2i` pass. The earlier word check missed `Object (`, a tab or a comment before the bracket, and
+  `Resource ("path")`, with which a planted settings file loaded a script and ran its static initialiser
+  at start-up.
+
+### Fixed
+
+* The valley floor shows the season, snow and flood of the day reached at once after a jump of more
+  than three days (days stepped at once by the screenshot tour or the debug key); before, it eased for
+  seconds from an old season, and the tour's winter and late-summer pictures showed autumn trees. The
+  twelve tour pictures were captured again.
+* The title's backdrop valley no longer stops: seed 20261225 starved on day 166 under the scripted
+  player, a few seconds after the title appeared, and the backdrop then stood still. It is now seed 2,
+  and the backdrop plays on past any end of its game.
+* In windows narrower than the top bar (1280 and 1366 wide at interface size 100%, or 1600 wide at 125%
+  and more) the interface is drawn smaller so the whole bar, with the ledger and menu buttons, stays on
+  the screen; before, those buttons were off the right edge.
+* README: the data folder is `Ronin- Kingdoms` (Godot replaces the colon); the debt the treasury can
+  reach and the balance against the scripted player are described as measured; ARCHITECTURE: at most
+  three days a frame.
+
+### Added
+
+* Tests: hiring takes the nearest job seekers along the roads; revolt and an empty valley end the game;
+  the top bar fits the smaller windows; the settings check refuses the spaced and commented forms; the
+  ground shows the right season after days stepped at once; the title's valley plays on past an end
+  (59 tests).
+* `tests/review/`: the review's probes (a 13-valley soak of the scripted player, a save fuzzer and the
+  review screenshots).
 
 ## [0.1.0] - 2026-12-25
 

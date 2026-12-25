@@ -117,19 +117,22 @@ There are no exported binaries (see [docs/DECISIONS.md](docs/DECISIONS.md), D-26
 ### Tests, benchmark and example
 
 ```sh
-godot --headless --path . -s res://tests/run_tests.gd                 # 55 tests; exit code = failures
+godot --headless --path . -s res://tests/run_tests.gd                 # 59 tests; exit code = failures
 godot --headless --path . -s res://tests/run_tests.gd -- --only=save  # one suite
 godot --headless --path . -s res://tests/bench_ticks.gd               # day time at 500 / 2,000 / 5,000 inhabitants
 godot --headless --path . -s res://examples/headless_village.gd -- --seed=7 --years=6
 ```
 
-The last full run is in [tests/last-run.txt](tests/last-run.txt): 55 passed, 0 failed. The suites cover
+The last full run is in [tests/last-run.txt](tests/last-run.txt): 59 passed, 0 failed. The suites cover
 the valley generator, roads and pathfinding, conservation of goods through the production chains, market
-prices, population determinism and family books, seasons, the council and charters, saves (round trip,
+prices, population determinism and family books, hiring of the nearest job seekers along the roads,
+seasons, the council, charters, famine, revolt and an empty valley, saves (round trip,
 identical continuation, refused damaged, truncated, foreign, newer, wrong-typed and out-of-range files,
 atomic writes with a backup), audio (measured numerically), multi-year autoplay to the city charter, and
-the interface (the real main scene, driven by mouse and key events pushed into its window and through its buttons). Results and method of the
-benchmarks: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+the interface (the real main scene, driven by mouse and key events pushed into its window and through its
+buttons, and resized to 1280 x 720 and 1366 x 768). Results and method of the benchmarks:
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md). The independent review's checks and their results are in
+[VERIFICATION.md](VERIFICATION.md); its probes are in `tests/review/`.
 
 ### Screenshot tour
 
@@ -164,9 +167,12 @@ foreign or newer file with one sentence saying why, and the running game is left
 
 `user://` is Godot's data folder for this game:
 
-* Windows: `%APPDATA%\Godot\app_userdata\Ronin: Kingdoms\`
-* Linux: `~/.local/share/godot/app_userdata/Ronin: Kingdoms/`
-* macOS: `~/Library/Application Support/Godot/app_userdata/Ronin: Kingdoms/`
+* Windows: `%APPDATA%\Godot\app_userdata\Ronin- Kingdoms\`
+* Linux: `~/.local/share/godot/app_userdata/Ronin- Kingdoms/`
+* macOS: `~/Library/Application Support/Godot/app_userdata/Ronin- Kingdoms/`
+
+(Godot replaces the colon of the game's name with a hyphen in the folder name; the Windows folder was
+seen on the test machine, the Linux and macOS ones follow Godot's rule and were not checked.)
 
 ## Platforms and requirements
 
@@ -184,8 +190,10 @@ foreign or newer file with one sentence saying why, and the running game is left
 save and load) was played through the interface by the capture tour and the interface tests, and by the
 scripted player over thirteen years. What is known to be missing or rough:
 
-* Balance was tuned against the scripted player, not against many human games. Some valleys are slower:
-  seed 42 had not reached the city charter by year 13 in a smoke run.
+* Balance was tuned against the scripted player, not against many human games, and it is hard on that
+  player: in the review's run of 13 valleys for 13 years (VERIFICATION.md), 2 won the city charter (seeds
+  1 and 7), 8 were still towns after 13 years and 3 starved (seeds 77 and 20261225 in their second
+  summer, seed 4242 in the summer of year 7). Whether people do better was not tested.
 * One day is computed in one frame. From about 2,000 inhabitants a day takes 20-35 ms on the test
   machine, a visible hitch at each day change; at 5,000 about 60-165 ms (docs/BENCHMARKS.md).
 * Goods live in town-wide stores with a storage reach (no carriers walking goods around); walkers are a
@@ -193,7 +201,9 @@ scripted player over thirteen years. What is known to be missing or rough:
 * The production-chain view gets crowded in a large town; tags are moved apart but threads still cross.
 * No exported builds, no localisation (English only), no gamepad, no accessibility options beyond the
   interface size.
-* The treasury may run up to 200 gold into debt before wages stop; this is by design.
+* Wages stop only once the treasury is more than 200 gold in debt, and a day's wages are paid whole, so
+  the debt goes deeper: the scripted player's valleys reached -227 to -882 gold. This is by design but
+  larger than the 200 the threshold suggests.
 
 [ROADMAP.md](ROADMAP.md) lists what comes next.
 
