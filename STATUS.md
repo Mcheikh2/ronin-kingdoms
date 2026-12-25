@@ -18,6 +18,7 @@ Evidence:
   twelve screenshots in `docs/screenshots/`, frame timings in `docs/benchmarks/frame-timing-final.txt`.
 * A tick benchmark on synthetic towns of 500, 2,000 and 5,000 inhabitants (`docs/BENCHMARKS.md`).
 * A headless example that prints the same state hash run after run (`examples/README.md`).
+* A fresh clone, imported and tested as the README says: 55 passed, 0 failed; the game window starts and runs without errors.
 
 Details: `docs/VERIFICATION.md`.
 

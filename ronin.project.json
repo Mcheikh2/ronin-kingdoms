@@ -28,7 +28,8 @@
     "Mouse and key events pushed into the window's viewport reach the map through the interface: R and a drag lay a road, H and a click place a house, right click drops the tool, the wheel zooms, a build-bar click does not build under the button (test_ui)",
     "Windowed play of thirteen years of seed 7 through the controller's functions, with 12 screenshots and frame timings (capture tour)",
     "Tick benchmark on synthetic towns of about 500, 2,000 and 5,000 inhabitants (tests/bench_ticks.gd)",
-    "Headless example that grows a village and prints a deterministic state hash (examples/headless_village.gd, run twice, identical)"
+    "Headless example that grows a village and prints a deterministic state hash (examples/headless_village.gd, run twice, identical)",
+    "Fresh clone of commit 5d69ad4 used as the README says: import (exit 0), 55 tests passed, example with the same state hash, a windowed launch for 300 frames without errors"
   ],
   "missing": [
     "Exported binaries: export templates are not installed on the build machine; the release is the source tree run with Godot 4.5.1"

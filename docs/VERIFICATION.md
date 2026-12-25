@@ -68,9 +68,17 @@ Run twice; the two outputs were identical, state hash included. The output is qu
 
 ## Fresh clone
 
-After the release commit, the repository was cloned into an empty git-ignored folder and checked as a
-newcomer would: `godot --headless --path . --import`, then the full test suite. The result is recorded in
-`STATUS.md` and in the manifest (`ronin.project.json`).
+Commit `5d69ad4` was cloned into an empty git-ignored folder (with its own empty Godot data folder) and
+used as a newcomer would, following the README:
+
+| Step | Command | Result |
+|---|---|---|
+| Import | `godot --headless --path . --import` | exit 0 in about 8 s; no tracked file changed |
+| Tests | `godot --headless --path . -s res://tests/run_tests.gd` | 55 passed, 0 failed, 0 skipped in 87.7 s, exit 0 |
+| Example | `godot --headless --path . -s res://examples/headless_village.gd -- --seed=7 --years=6` | the same state hash as in the working copy (`eb27c0df...`) |
+| Play | `godot --path . --resolution 1280x720 --quit-after 300` | the game window ran for 300 frames and closed itself, exit 0, no errors logged |
+
+The commit after it changed only this file, `STATUS.md` and the manifest.
 
 ## Not verified
 
