@@ -154,7 +154,9 @@ Settings are changed in the game (title screen or pause menu, Settings) and kept
 | `game` | `tutorial` | `true` or `false` | `true` |
 
 A missing, damaged or hand-edited file never stops the game: each value is checked and falls back to its
-default, and a file that tries to construct engine objects is ignored.
+default. A file with anything but such plain lines (sections, `;` comments and `key = value` with a
+number, `true`/`false`, a plain string or a `Vector2i`) is ignored before Godot parses it, so it cannot
+construct engine objects or load scripts.
 
 Saves are in `user://saves/`: `slot1.rksave` to `slot3.rksave` and `autosave.rksave` (written at the start
 of every season), each with a `.bak` copy of the previous save. Loading refuses a damaged, truncated,

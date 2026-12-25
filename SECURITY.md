@@ -17,9 +17,14 @@ someone sending a player a file) could change are:
   out-of-range files (`tests/test_save.gd`). Note that the checksum detects damage, not tampering: a
   hand-made save that passes every check is a valid game state, which is acceptable for a single-player
   game.
-* **Settings** (`user://settings.cfg`). Read as text; a file containing `Object(` or `Resource(`
-  constructors is ignored before Godot parses it, and every value is checked for type and range
-  (`tests/test_ui.gd`, settings test).
+* **Settings** (`user://settings.cfg`). Read as text and checked line by line before Godot's parser sees
+  it: every line must be blank, a `;` comment, a `[section]` or `key = value` with a number, `true` or
+  `false`, a plain string or a `Vector2i`; any other file is ignored and the defaults are used. Every value
+  is then checked for type and range (`tests/test_ui.gd`, settings test). The line check replaced a word
+  check that looked for `Object(` and `Resource(`: Godot's parser also accepts `Object (`, a tab or a
+  comment between the name and its bracket, and `Resource("path")` loads a script and runs its static
+  initialiser, so a planted settings file could run code at start-up (found and fixed in the review of
+  2026-12-25; see VERIFICATION.md).
 
 Writes go through a temporary file and a rename, and the previous save is kept as a `.bak` file.
 

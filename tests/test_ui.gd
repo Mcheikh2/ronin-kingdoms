@@ -542,11 +542,10 @@ func test_settings_are_kept_and_bad_files_ignored(t) -> void:
 	t.near(b.ui_scale, 1.25, 0.0001, "interface size kept")
 	t.eq(b.tutorial, false, "tutorial choice kept")
 	t.eq(b.load_error, "", "no complaint about a good file")
-	# Damaged: defaults, a note, no crash.
+	# Damaged: defaults, a note, no crash. The line check refuses it before Godot's parser prints an error.
 	var f := FileAccess.open(SETTINGS_FILE, FileAccess.WRITE)
 	f.store_string("[audio\nmaster = = 0.3\n")
 	f.close()
-	t.expect_errors(1)   # Godot's ConfigFile reports the parse error itself
 	t.check(not b.load_settings(), "a damaged settings file was accepted")
 	t.check(b.load_error.contains("unreadable"), "damaged settings: '%s'" % b.load_error)
 	t.near(b.master_volume, 0.8, 0.0001, "damaged settings: master volume back to default")
@@ -563,12 +562,33 @@ func test_settings_are_kept_and_bad_files_ignored(t) -> void:
 	t.eq(b.resolution, Vector2i(1600, 900), "a resolution not on the list")
 	t.near(b.ui_scale, 0.9, 0.0001, "interface size snaps to the nearest offered")
 	t.eq(b.tutorial, true, "a word for the tutorial switch")
-	# A file that tries to build engine objects is refused before it is parsed.
+	# Edited by hand: spaces around "=", Windows line ends and a comment are still a plain file.
 	f = FileAccess.open(SETTINGS_FILE, FileAccess.WRITE)
-	f.store_string("[audio]\nmaster=Object(Node,\"script\":null)\n")
+	f.store_string("; turned down\r\n[audio]\r\nmaster = 0.3\r\n\r\n[video]\r\nresolution = Vector2i( 1280 , 720 )\r\n")
 	f.close()
-	t.check(not b.load_settings(), "a settings file with an object was accepted")
-	t.check(b.load_error.contains("objects"), "object settings: '%s'" % b.load_error)
+	t.check(b.load_settings(), "a hand-edited plain settings file was refused: '%s'" % b.load_error)
+	t.near(b.master_volume, 0.3, 0.0001, "hand-edited master volume")
+	t.eq(b.resolution, Vector2i(1280, 720), "hand-edited resolution")
+	# A file that tries to build engine objects or load a resource is refused before it is parsed, however
+	# the name and its bracket are spaced: Godot's parser accepts spaces, tabs and comments between them,
+	# and Resource("path") runs the static initialiser of the script it loads.
+	var hostile: PackedStringArray = [
+		"[audio]\nmaster=Object(Node,\"script\":null)\n",
+		"[audio]\nmaster=Object (RefCounted,\"script\":null)\n",
+		"[audio]\nmaster=Object\t(RefCounted,\"script\":null)\n",
+		"[audio]\nmaster=Object;x\n(RefCounted,\"script\":null)\n",
+		"[audio]\nmaster=Resource (\"res://icon.svg\")\n",
+		"[audio]\nmaster=ExtResource(\"1\")\n",
+		"[audio]\nmaster=[Resource(\"res://icon.svg\")]\n",
+	]
+	for text in hostile:
+		f = FileAccess.open(SETTINGS_FILE, FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+		t.check(not b.load_settings(), "a settings file with an object was accepted: %s" % text.c_escape())
+		var want := "unreadable" if text.contains(";") else "objects"
+		t.check(b.load_error.contains(want), "object settings: '%s'" % b.load_error)
+		t.near(b.master_volume, 0.8, 0.0001, "object settings: master volume back to default")
 	# A missing file is not an error.
 	DirAccess.remove_absolute(SETTINGS_FILE)
 	t.check(not b.load_settings(), "a missing settings file reads as present")

@@ -52,12 +52,11 @@ func load_settings() -> bool:
 	load_error = ""
 	if not FileAccess.file_exists(path):
 		return false
-	# A settings file is plain text; one that tries to build engine objects is refused before parsing.
+	# A settings file is plain text; anything else is refused before Godot's parser sees it.
 	var text := FileAccess.get_file_as_string(path)
-	for bad in ["Object(", "Resource(", "SubResource(", "ExtResource("]:
-		if text.contains(bad):
-			load_error = "settings file holds objects; defaults used"
-			return false
+	load_error = check_plain(text)
+	if load_error != "":
+		return false
 	var cfg := ConfigFile.new()
 	var err := cfg.parse(text)
 	if err != OK:
@@ -76,6 +75,26 @@ func load_settings() -> bool:
 	if tut is bool:
 		tutorial = tut
 	return true
+
+
+## Godot's ConfigFile builds whatever the text names: `Object(...)` makes an engine object and
+## `Resource("path")` loads a file, which runs the static initialiser of a script. A word list cannot
+## keep those out (the parser accepts spaces, tabs and comments between the name and its bracket), so
+## every line must have the shape the game writes: blank, a `;` comment, a `[section]`, or
+## `key = value` where the value is a number, true or false, a plain string or a Vector2i.
+## Returns "" for such a file, else the note shown to the player.
+static func check_plain(text: String) -> String:
+	var section := RegEx.create_from_string(r'^\[[A-Za-z0-9_]+\]$')
+	var pair := RegEx.create_from_string(r'^[A-Za-z0-9_/]+\s*=\s*(-?[0-9]+(\.[0-9]*)?([eE][-+]?[0-9]+)?|true|false|"[^"\\]*"|Vector2i\(\s*-?[0-9]+\s*,\s*-?[0-9]+\s*\))$')
+	var lines := text.split("\n")
+	for i in lines.size():
+		var line := lines[i].strip_edges()
+		if line == "" or line.begins_with(";") or section.search(line) != null or pair.search(line) != null:
+			continue
+		if line.contains("("):
+			return "settings file holds objects; defaults used"
+		return "settings file unreadable (line %d); defaults used" % (i + 1)
+	return ""
 
 
 func _num(v: Variant, lo: float, hi: float, fallback: float) -> float:
