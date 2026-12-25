@@ -43,7 +43,9 @@ class ErrorLog:
 		pass
 
 
-func _init() -> void:
+## _initialize, not _init: the autoloads (Settings, Sfx, RoninCapture) exist from here on, so scripts that
+## name them compile.
+func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			_only = a.substr(7)

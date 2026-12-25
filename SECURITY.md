@@ -1,0 +1,33 @@
+# Security policy
+
+## Supported versions
+
+Only the newest release (currently 0.1.0) receives fixes.
+
+## What the game trusts and what it does not
+
+Ronin: Kingdoms is an offline, single-player game. It opens no network connection, runs no external
+programs and loads no code at run time beyond its own scripts. The files it reads that a player (or
+someone sending a player a file) could change are:
+
+* **Save files** (`user://saves/*.rksave`). Treated as untrusted. A save is a Ronin Sim snapshot with a
+  checksum; loading checks the container, the checksum, the game id, the schema version, every section's
+  type and length and the range of every index before anything replaces the running game. Engine objects
+  are never decoded from a save. The tests refuse truncated, damaged, foreign, newer, wrong-typed and
+  out-of-range files (`tests/test_save.gd`). Note that the checksum detects damage, not tampering: a
+  hand-made save that passes every check is a valid game state, which is acceptable for a single-player
+  game.
+* **Settings** (`user://settings.cfg`). Read as text; a file containing `Object(` or `Resource(`
+  constructors is ignored before Godot parses it, and every value is checked for type and range
+  (`tests/test_ui.gd`, settings test).
+
+Writes go through a temporary file and a rename, and the previous save is kept as a `.bak` file.
+
+## Reporting a vulnerability
+
+Please report a problem privately through the issue tracker's private security advisory feature if the
+repository host offers one; otherwise open an issue that says a security report is pending, without
+details, and the maintainers will arrange a private channel. Include the game version, your operating
+system, the file or steps that trigger the problem and what happens.
+
+We aim to acknowledge a report within a week. There is no bug bounty.

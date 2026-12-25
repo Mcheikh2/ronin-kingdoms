@@ -12,6 +12,8 @@ var streets_radius: int = 0
 var actions: int = 0
 var log_lines: PackedStringArray = []
 var verbose: bool = false
+## When false a pending council card is left for someone else (the capture tour shows it on screen).
+var decide_council: bool = true
 ## Decisions taken: {day, title, option}.
 var decisions: Array[Dictionary] = []
 ## Building type -> day before which no new site search is made (after a failed search).
@@ -20,12 +22,15 @@ var _cooldown: Dictionary = {}
 var _gfield := PackedInt32Array()
 ## Farthest road distance from the green at which the autoplay builds.
 const MAX_ROAD_FROM_GREEN := 70
+## Workplaces bound to a resource (clay, stone, fish, timber) may stand a little farther out.
+const MAX_ROAD_FROM_GREEN_RESOURCE := 95
+var _max_rd := MAX_ROAD_FROM_GREEN
 
 
 func step(sim: KSim) -> void:
 	if sim.game_over():
 		return
-	if sim.politics.has_pending():
+	if sim.politics.has_pending() and decide_council:
 		_decide(sim)
 	if sim.day % 3 != 0:
 		return
@@ -36,6 +41,8 @@ func step(sim: KSim) -> void:
 	_build(sim)
 	if sim.day % 15 == 0:
 		_trade(sim)
+	if KDefs.day_in_season(sim.day) == 0:
+		_purse(sim)
 
 
 func _say(sim: KSim, text: String) -> void:
@@ -43,6 +50,34 @@ func _say(sim: KSim, text: String) -> void:
 	if verbose:
 		print("[autoplay day %d] %s" % [sim.day, text])
 	log_lines.append("day %d: %s" % [sim.day, text])
+
+
+# --- purse ---
+
+## Once a season: a full treasury beside poor households lightens the hearth tax and raises wages, so the
+## money goes back to the people who buy the town's bread; a thin treasury puts both back to fair.
+func _purse(sim: KSim) -> void:
+	var pp := sim.people
+	var coins := 0.0
+	var n := 0
+	for h in pp.household_capacity():
+		if pp.h_alive[h] == 1:
+			coins += pp.h_coins[h]
+			n += 1
+	var per_home := coins / float(maxi(n, 1))
+	var reserve := 1500.0 + 6.0 * float(pp.population)
+	var tax := sim.politics.tax_level
+	var wage := sim.politics.wage_level
+	if sim.econ.gold > reserve and per_home < 25.0:
+		tax = 0
+		wage = 2
+	elif sim.econ.gold < 500.0:
+		tax = 1
+		wage = 1
+	if tax != sim.politics.tax_level or wage != sim.politics.wage_level:
+		sim.set_tax(tax)
+		sim.set_wage(wage)
+		_say(sim, "purse: tax %s, wages %s" % [KDefs.TAX_NAMES[tax], KDefs.WAGE_NAMES[wage]])
 
 
 # --- council ---
@@ -81,7 +116,7 @@ func _decide(sim: KSim) -> void:
 
 ## Streets every 5 rows and every 9 columns around the green, out to a radius that grows with the town.
 func _expand_streets(sim: KSim) -> void:
-	var want := clampi(8 + sim.people.population / 7, 8, 44)
+	var want := clampi(8 + sim.people.population / 12, 8, 36)
 	if want <= streets_radius or sim.econ.gold < 40.0:
 		return
 	var g := sim.terrain.green
@@ -165,7 +200,7 @@ func _connect(sim: KSim, rect: Rect2i) -> bool:
 	while cur >= 0:
 		path.append(cur)
 		cur = prev[cur]
-	if not _gfield.is_empty() and (_gfield[found] < 0 or _gfield[found] + path.size() > MAX_ROAD_FROM_GREEN + 10):
+	if not _gfield.is_empty() and (_gfield[found] < 0 or _gfield[found] + path.size() > _max_rd + 10):
 		return false
 	if sim.econ.gold < float(path.size()) * KDefs.ROAD_GOLD + 20.0:
 		return false
@@ -251,6 +286,10 @@ func _build(sim: KSim) -> void:
 		return
 	if _count(sim, KDefs.B_MILL) < 1 + pop / 100 and _place_best(sim, KDefs.B_MILL):
 		return
+	# Grain piling up while the bakers wait for flour: another mill.
+	if sim.econ.stock[KDefs.GRAIN] > 300 + pop and sim.econ.stock[KDefs.FLOUR] < 80 and _sites_of(sim, KDefs.B_MILL) == 0 \
+			and _count(sim, KDefs.B_MILL) < 2 + pop / 40 and _place_best(sim, KDefs.B_MILL):
+		return
 	if _count(sim, KDefs.B_BAKERY) < 1 + pop / 60 and _place_best(sim, KDefs.B_BAKERY):
 		return
 	var stores_building := _count(sim, KDefs.B_GRANARY) + _count(sim, KDefs.B_STOREHOUSE) \
@@ -305,8 +344,10 @@ func _place_best(sim: KSim, type: int) -> bool:
 	var bw := int(d["w"])
 	var bh := int(d["h"])
 	var radius := 18 + streets_radius
+	_max_rd = MAX_ROAD_FROM_GREEN
 	if int(d["rule"]) != KDefs.RULE_NONE:
 		radius = 46
+		_max_rd = MAX_ROAD_FROM_GREEN_RESOURCE
 	var cands: Array[Vector4] = []   # score, x, y, needs_road
 	# A new market goes where homes have none in reach.
 	var market_target := Vector2(-1, -1)
@@ -332,7 +373,7 @@ func _place_best(sim: KSim, type: int) -> bool:
 			if not needs_road:
 				var acc := sim.roads.access_tile(x, y, bw, bh, town)
 				var rd := _gfield[acc] if acc >= 0 else -1
-				if rd < 0 or rd > MAX_ROAD_FROM_GREEN:
+				if rd < 0 or rd > _max_rd:
 					continue
 				dist = float(rd)
 			var s := -dist * 0.05

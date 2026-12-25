@@ -1,0 +1,87 @@
+# Continuous integration for Ronin: Kingdoms.
+#
+# Written for GitHub Actions but NEVER RUN: the repository had no remote when it was written. The same
+# commands were run locally on Windows 11 with Godot 4.5.1 (see docs/VERIFICATION.md); the Linux steps
+# below (download, unzip, paths) are untested.
+#
+# Jobs:
+#   test   import the project, run the 55 headless tests (the exit code is the number of failures) and the
+#          headless example twice, checking that both runs print the same state hash
+#   bench  a quick tick benchmark as a smoke check; its numbers are uploaded, never compared
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  GODOT_VERSION: "4.5.1"
+  GODOT_URL: "https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip"
+  GODOT: "./godot/Godot_v4.5.1-stable_linux.x86_64"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        run: |
+          mkdir -p godot
+          curl -sSL --fail -o godot.zip "$GODOT_URL"
+          unzip -q godot.zip -d godot
+          chmod +x "$GODOT"
+          "$GODOT" --version
+
+      - name: Import the project (fonts, class names)
+        run: timeout 600 "$GODOT" --headless --path . --import
+
+      - name: Run the test suite
+        run: |
+          set -o pipefail
+          timeout 1200 "$GODOT" --headless --path . -s res://tests/run_tests.gd 2>&1 | tee tests/last-run.txt
+
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: tests/last-run.txt
+
+      - name: Example, twice, same state hash
+        run: |
+          set -euo pipefail
+          for i in 1 2; do
+            timeout 300 "$GODOT" --headless --path . -s res://examples/headless_village.gd -- --seed=7 --years=3 \
+              | grep "State hash" > "hash$i.txt"
+          done
+          cat hash1.txt
+          diff hash1.txt hash2.txt
+
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        run: |
+          mkdir -p godot
+          curl -sSL --fail -o godot.zip "$GODOT_URL"
+          unzip -q godot.zip -d godot
+          chmod +x "$GODOT"
+
+      - name: Import
+        run: timeout 600 "$GODOT" --headless --path . --import
+
+      - name: Tick benchmark (smoke)
+        run: |
+          timeout 600 "$GODOT" --headless --path . -s res://tests/bench_ticks.gd -- --sizes=500,2000 --days=20 | tee bench.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench
+          path: bench.txt

@@ -1,0 +1,117 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+Ronin: Kingdoms tests - Godot 4.5.1-stable (official)
+
+[test_terrain.gd]
+  ok   test_same_seed_same_valley (512 ms)
+  ok   test_different_seeds_differ (555 ms)
+      . valley 99 is Leibrei: 287 water tiles, 158 clay, 5695 stone, 4046 wooded tiles
+  ok   test_every_valley_is_playable (3202 ms)
+  ok   test_small_maps_work (155 ms)
+
+[test_roads.gd]
+  ok   test_path_follows_the_roads (585 ms)
+  ok   test_shortest_way_is_taken (462 ms)
+  ok   test_cut_road_loses_the_way (452 ms)
+  ok   test_bridges_cost_planks (422 ms)
+
+[test_economy.gd]
+      . after two years: 8660 bread baked, 6188 eaten, 4544 flour milled, 5901 grain harvested
+  ok   test_goods_conserved_through_two_years (2196 ms)
+  ok   test_mill_follows_its_recipe (417 ms)
+  ok   test_stock_limit_stops_a_workshop (405 ms)
+
+[test_market.gd]
+  ok   test_scarcity_raises_the_price (0 ms)
+  ok   test_demand_raises_the_price (0 ms)
+  ok   test_prices_move_day_by_day (1 ms)
+  ok   test_council_price_cap (1 ms)
+      . bread 1.25 gold before the rats, 2.00 eight days after
+  ok   test_town_shortage_shows_in_prices (2337 ms)
+  ok   test_caravans_carry_surplus_away (4156 ms)
+
+[test_population.gd]
+      . seed 42 after two years: 84 inhabitants in 22 households
+  ok   test_same_seed_same_people (4082 ms)
+  ok   test_different_seeds_differ (3215 ms)
+      . four years of seed 7: 24 births, 9 deaths, 0 weddings, 152 people arrived, 0 left; 193 inhabitants
+  ok   test_books_add_up (4051 ms)
+  ok   test_homes_and_jobs_are_consistent (2969 ms)
+      . 2 of the two women married; the sister married the other man
+  ok   test_marriages_join_two_households (430 ms)
+
+[test_seasons.gd]
+  ok   test_calendar (0 ms)
+      . seed 7, mean temperature by season: spring 9.1, summer 17.9, autumn 10.0, winter -4.1 C; 31 snowy winter days in two years
+  ok   test_winter_is_cold_and_white (4 ms)
+  ok   test_fuel_and_fish_follow_the_seasons (1 ms)
+      . grain harvested over three years by season: spring 0, summer 0, autumn 11982, winter 0
+  ok   test_fields_follow_the_farming_year (3244 ms)
+
+[test_politics.gd]
+      . first petition on day 16: Alms for the jobless, decided 'Open the poor fund'
+  ok   test_petition_waits_and_decides_once (671 ms)
+      . a year of heavy tax and lean wages: support 60 vs 82, contentment 66 vs 81, treasury 3023 vs 2078
+  ok   test_heavy_tax_costs_approval (3257 ms)
+      . seed 1 became a town on day 324
+  ok   test_charters_need_their_requirements (3053 ms)
+      . the famine ended the game on day 38
+  ok   test_famine_ends_the_game (506 ms)
+
+[test_save.gd]
+      . save of day 150: 355087 bytes
+  ok   test_round_trip_is_the_same_game (1786 ms)
+      . two years after loading at day 200, both games have 156 inhabitants and 2235 gold
+  ok   test_loaded_game_continues_identically (5289 ms)
+  ok   test_refuses_truncated_files (692 ms)
+  ok   test_refuses_damaged_files (706 ms)
+  ok   test_refuses_other_files (0 ms)
+  ok   test_refuses_newer_versions (692 ms)
+  ok   test_refuses_wrong_types (704 ms)
+  ok   test_refuses_values_out_of_range (728 ms)
+  ok   test_files_are_written_atomically_with_a_backup (1454 ms)
+
+[test_audio.gd]
+      . music: 24.0 s loop, peak 0.700, RMS -16.9 dBFS, DC -0.000000, seam step 0.0113, largest step 0.2570
+  ok   test_music_loop_is_clean (854 ms)
+      . click     0.07 s, peak 0.600, RMS -19.6 dBFS, largest step 0.456
+      . place     0.42 s, peak 0.600, RMS -17.8 dBFS, largest step 0.199
+      . road      0.30 s, peak 0.600, RMS -19.1 dBFS, largest step 0.321
+      . coin      0.70 s, peak 0.600, RMS -19.3 dBFS, largest step 0.279
+      . bell      1.80 s, peak 0.600, RMS -21.4 dBFS, largest step 0.090
+      . demolish  0.55 s, peak 0.600, RMS -21.5 dBFS, largest step 0.377
+      . charter   1.60 s, peak 0.600, RMS -16.3 dBFS, largest step 0.319
+      . error     0.24 s, peak 0.600, RMS -17.3 dBFS, largest step 0.029
+      . page      0.20 s, peak 0.600, RMS -15.4 dBFS, largest step 0.587
+  ok   test_effects_start_and_end_in_silence (138 ms)
+  ok   test_streams_are_16_bit_and_loop_where_asked (8 ms)
+
+[test_autoplay.gd]
+      . seed 1, inhabitants at each year's end: [53, 92, 125, 183]; 46 houses, 3140 gold, contentment 93
+  ok   test_village_grows_over_four_years (4188 ms)
+      . seed 1: city charter on day 873 (Summer 4, Year 8) with 360 inhabitants; town charter on day 324; 25 council decisions
+  ok   test_city_charter_is_won (9085 ms)
+  ok   test_scripted_player_is_deterministic (7067 ms)
+
+[test_ui.gd]
+  ok   test_title_screen_boots (971 ms)
+  ok   test_found_a_village_from_the_title (4413 ms)
+  ok   test_build_lay_roads_and_demolish (1082 ms)
+  ok   test_mouse_and_keys_reach_the_map_through_the_interface (1145 ms)
+  ok   test_speed_pause_and_menus_stop_time (2985 ms)
+      . 22 chain tags, none covering another
+  ok   test_ledgers_and_map_views (5777 ms)
+  ok   test_council_card_waits_for_an_answer (1755 ms)
+  ok   test_save_and_load_through_the_slots (3429 ms)
+  ok   test_end_of_the_game (2869 ms)
+ERROR: ConfigFile parse error at <string>:0: Unexpected EOF while parsing simple tag.
+   at: _parse (core/io/config_file.cpp:292)
+   GDScript backtrace (most recent call first):
+       [0] load_settings (res://scripts/core/settings.gd:62)
+       [1] test_settings_are_kept_and_bad_files_ignored (res://tests/test_ui.gd:550)
+       [2] _initialize (res://tests/run_tests.gd:82)
+       [3] test_end_of_the_game (res://tests/test_ui.gd:517)
+       [4] _finish (res://tests/test_ui.gd:27)
+  ok   test_settings_are_kept_and_bad_files_ignored (32 ms)
+
+55 passed, 0 failed, 0 skipped in 100.8 s

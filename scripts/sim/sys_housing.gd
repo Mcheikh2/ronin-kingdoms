@@ -87,3 +87,39 @@ static func _try_rise(sim: KSim, id: int, h: int, lvl: int) -> void:
 	b.need_days[id] = 0
 	b.revision += 1
 	sim.stats_add(KSim.ST_UPGRADES, 1)
+
+
+## What the household in house `id` lacks for house level `lvl`, in words (empty when every need is met).
+static func missing(sim: KSim, id: int, lvl: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var h := sim.buildings.household[id]
+	if h < 0:
+		out.append("a family")
+		return out
+	if lvl <= 1:
+		return out
+	var pp := sim.people
+	if KDefs.HOUSE_LEVEL_TIER[lvl] > sim.progress.tier:
+		out.append("the %s charter" % KDefs.TIER_NAMES[KDefs.HOUSE_LEVEL_TIER[lvl]].to_lower())
+	if pp.h_fed[h] < 0.7:
+		out.append("enough food")
+	if sim.market_for(h) < 0:
+		out.append("a market in reach")
+	if pp.h_logs[h] <= 0 and pp.h_warm[h] < 0.7:
+		out.append("firewood")
+	if lvl >= 3:
+		var kinds := (1 if pp.h_bread[h] > 0 else 0) + (1 if pp.h_fish[h] > 0 else 0) + (1 if pp.h_ale[h] > 0 else 0)
+		if pp.h_pottery[h] <= 0:
+			out.append("pottery")
+		if kinds < 2:
+			out.append("two of bread, fish and ale")
+		if not sim.watch_covers(id):
+			out.append("a watch house near")
+	if lvl >= 4:
+		if pp.h_ale[h] <= 0:
+			out.append("ale")
+		if not sim.chapel_covers(id):
+			out.append("a chapel near")
+		if pp.h_sat[h] < 62.0:
+			out.append("contentment of 62")
+	return out

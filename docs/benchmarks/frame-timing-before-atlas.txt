@@ -1,0 +1,10 @@
+Ronin: Kingdoms frame timing, 2026-12-25T14:23:32, day 1085, 418 inhabitants, 236 buildings
+window (1600.0, 900.0), renderer gl_compatibility, adapter NVIDIA GeForce RTX 5070 Ti
+speed 1 (0.6 days/s): frame mean 34.72 ms, median 33.33 ms, max 136.81 ms; process time mean 55.37 ms; draw calls mean 2598; day step mean 4.17 ms over 7 days
+speed 3 (4.0 days/s): frame mean 43.69 ms, median 38.33 ms, max 145.55 ms; process time mean 63.70 ms; draw calls mean 3827; day step mean 4.57 ms over 40 days
+vsync off, everything shown: 44.10 ms a frame
+vsync off, without walkers and smoke: 27.93 ms a frame
+vsync off, without overlay: 38.50 ms a frame
+vsync off, without buildings and roads: 19.85 ms a frame
+vsync off, without the valley floor: 43.03 ms a frame
+vsync off, without the interface: 34.82 ms a frame

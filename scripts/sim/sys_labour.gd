@@ -76,9 +76,35 @@ static func assign(sim: KSim) -> void:
 		var ra := SITE_RANK if b.state[a] == KBuildings.ST_SITE else RANK[b.types[a]]
 		var rc := SITE_RANK if b.state[c] == KBuildings.ST_SITE else RANK[b.types[c]]
 		return ra < rc or (ra == rc and a < c))
+	# Homes that still have unemployed adults, and each road tile's distance to the nearest of them. A
+	# workplace with no such home within commuting reach skips its search, and hiring stops when nobody is
+	# left: both only skip searches that would hire no one, so the result is the same as searching from
+	# every workplace (the full searches made a day cost 0.2 s in a town of 5,000).
+	var left := 0
+	for key: int in at_tile:
+		for h: int in at_tile[key]:
+			var q := head[h]
+			while q >= 0:
+				left += 1
+				q = nxt[q]
+	if left == 0:
+		return
+	var reach := _reach(sim, at_tile, head)
+	# Hiring empties homes, so the reach field grows stale; after a run of searches that could not fill
+	# their places it is measured again from the homes that still have someone to hire.
+	var unfilled := 0
+	var hired_since := 0
 	var tiles := PackedInt32Array()
 	var dist := PackedInt32Array()
 	for id in order:
+		if left <= 0:
+			break
+		if unfilled >= 24 and hired_since > 0:
+			reach = _reach(sim, at_tile, head)
+			unfilled = 0
+			hired_since = 0
+		if reach[b.access[id]] < 0:
+			continue
 		var need := b.job_slots(id) - b.workers[id]
 		sim.roads.ring_search(b.access[id], KDefs.MAX_COMMUTE, tiles, dist)
 		for k in tiles.size():
@@ -95,5 +121,21 @@ static func assign(sim: KSim) -> void:
 					pp.p_commute[p] = dist[k]
 					b.workers[id] += 1
 					need -= 1
+					left -= 1
+					hired_since += 1
 				if need <= 0:
 					break
+		if need > 0:
+			unfilled += 1
+
+
+## Road distance from every tile to the nearest home that still has an unemployed adult (-1 beyond the
+## longest commute).
+static func _reach(sim: KSim, at_tile: Dictionary, head: PackedInt32Array) -> PackedInt32Array:
+	var src := PackedInt32Array()
+	for key: int in at_tile:
+		for h: int in at_tile[key]:
+			if head[h] >= 0:
+				src.append(key)
+				break
+	return sim.roads.distance_field(src, KDefs.MAX_COMMUTE)

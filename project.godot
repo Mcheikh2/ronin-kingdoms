@@ -14,9 +14,9 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-
-
 RoninCapture="*res://addons/ronin_capture/ronin_capture.gd"
+Settings="*res://scripts/core/settings.gd"
+Sfx="*res://scripts/core/audio.gd"
 
 [debug]
 
@@ -38,4 +38,4 @@ import/use_multiple_threads=false
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.82, 0.77, 0.66, 1)
+environment/defaults/default_clear_color=Color(0.16, 0.25, 0.35, 1)

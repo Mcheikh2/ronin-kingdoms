@@ -1,19 +1,40 @@
 # Status: Ronin: Kingdoms (G08)
 
-Started 2026-12-25. Status: **incomplete** (work has just started).
+2026-12-25, version 0.1.0. Status: **playable slice**.
 
-## Plan
+## What works
 
-1. Research (research/ronin-kingdoms.md): competitors, open-source city builders, gaps.
-2. ARCHITECTURE.md: simulation in RefCounted classes over typed arrays, rendering apart.
-3. Simulation core: valley from Ronin WorldKit, people and families, buildings and construction,
-   roads and pathfinding, production chains and storage, markets and prices, trade, seasons and
-   weather, employment, satisfaction, council and petitions, charters, failure and victory.
-4. Renderer in the embroidered-tapestry art direction; UI with linen labels and stitched borders.
-5. Main menu, pause menu, settings, save and load, tutorial, audio rendered in code.
-6. Headless tests, autoplay over several years, benchmark at 500 / 2,000 / 5,000 inhabitants.
-7. Windowed capture tour, art-direction review, docs, open-source package, fresh-clone check.
+The whole loop: found a valley from a seed, lay roads, build houses and workplaces, grow a village of
+individual inhabitants through the seasons, run the production chains and the market, trade with three
+neighbouring towns, answer the council, claim the town and city charters (victory) or lose to famine,
+revolt or abandonment; title screen, pause menu, settings, three save slots and an autosave, first-game
+notes.
+
+Evidence:
+
+* 55 headless tests, 55 passed, 0 failed (`tests/last-run.txt`), including the real main scene driven by
+  mouse and key events pushed into its window.
+* A windowed capture tour that plays thirteen years of seed 7 through the game's own functions:
+  twelve screenshots in `docs/screenshots/`, frame timings in `docs/benchmarks/frame-timing-final.txt`.
+* A tick benchmark on synthetic towns of 500, 2,000 and 5,000 inhabitants (`docs/BENCHMARKS.md`).
+* A headless example that prints the same state hash run after run (`examples/README.md`).
+
+Details: `docs/VERIFICATION.md`.
+
+## Known limits
+
+* Balance is tuned against the built-in scripted player, not against human games.
+* One simulated day is computed in one frame: in very large towns (2,000 or more inhabitants) each day
+  change is a visible hitch.
+* No exported binaries (no export templates on the build machine): run from source with Godot 4.5.1.
+* Tested on Windows 11 only.
+
+## Release
+
+`builds/ronin-kingdoms/` (in the studio's workspace, outside this repository) holds a source archive of
+the release commit, its SHA-256 checksum, the licences and `BUILD.txt` with the exact command.
 
 ## Next steps
 
-- Research, then the simulation core.
+See `ROADMAP.md`: spread a day over several frames, balance from human games, a clearer chain view in
+large towns, Linux and macOS runs, exported builds.

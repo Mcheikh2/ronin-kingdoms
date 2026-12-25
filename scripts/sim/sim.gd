@@ -53,10 +53,11 @@ var house_green := PackedByteArray()
 var storage_reach := PackedByteArray()
 var _net_dirty := true
 var labour_dirty := true
-## Per building: 1 when a staffed watch house (or chapel) reaches it. Rebuilt every day before the
-## households are counted, so a house checks its cover in O(1).
+## Per building: 1 when a staffed watch house (or chapel) reaches it. Rebuilt before the households are
+## counted whenever buildings or staffing changed, so a house checks its cover in O(1).
 var cover_watch := PackedByteArray()
 var cover_chapel := PackedByteArray()
+var _cover_key := PackedInt32Array()
 # Output per building per day, smoothed, for the production overlay (cosmetic, not saved).
 var flow := PackedFloat32Array()
 var flow_today := PackedFloat32Array()
@@ -173,6 +174,7 @@ func step_day() -> bool:
 	KPopulation.migration(self)
 	KHousing.assign_homes(self)
 	KHousing.upgrades(self)
+	# Jobs are filled every fifth day, and the next day whenever buildings, roads, homes or workers change.
 	if labour_dirty or day % 5 == 0:
 		KLabour.assign(self)
 		labour_dirty = false
@@ -412,25 +414,36 @@ func price_paid(good: int) -> float:
 func refresh_cover() -> void:
 	var b := buildings
 	var bc := b.capacity()
-	cover_watch = PackedByteArray()
-	cover_watch.resize(bc)
-	cover_chapel = PackedByteArray()
-	cover_chapel.resize(bc)
-	var sources: Array[int] = []
+	var sources := PackedInt32Array()
 	for w in bc:
 		var t := b.types[w]
 		if (t == KDefs.B_WATCH or t == KDefs.B_CHAPEL) and b.state[w] == KBuildings.ST_ACTIVE and b.workers[w] > 0:
 			sources.append(w)
+	# Coverage changes only when buildings change or a watch house or chapel gains or loses its staff.
+	var key := PackedInt32Array([b.revision, bc])
+	key.append_array(sources)
+	if key == _cover_key and cover_watch.size() == bc:
+		return
+	_cover_key = key
+	cover_watch = PackedByteArray()
+	cover_watch.resize(bc)
+	cover_chapel = PackedByteArray()
+	cover_chapel.resize(bc)
 	if sources.is_empty():
 		return
+	var sc := PackedVector2Array()
+	var r2 := PackedFloat64Array()
+	for w in sources:
+		sc.append(b.center(w))
+		var r := float(KDefs.building(b.types[w])["reach"])
+		r2.append(r * r)
 	for id in bc:
 		if b.types[id] != KDefs.B_HOUSE:
 			continue
 		var c := b.center(id)
-		for w in sources:
-			var t := b.types[w]
-			if b.center(w).distance_to(c) <= float(KDefs.building(t)["reach"]):
-				if t == KDefs.B_WATCH:
+		for k in sources.size():
+			if c.distance_squared_to(sc[k]) <= r2[k]:
+				if b.types[sources[k]] == KDefs.B_WATCH:
 					cover_watch[id] = 1
 				else:
 					cover_chapel[id] = 1
