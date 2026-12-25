@@ -1,6 +1,7 @@
 extends RefCounted
 ## Inhabitants and families: the same seed and the same decisions give the same people, day after day;
-## the books of births, deaths, arrivals and departures add up; homes, families and jobs stay consistent.
+## the books of births, deaths, arrivals and departures add up; homes, families and jobs stay consistent;
+## jobs go to the nearest people looking for work along the roads.
 
 
 func _run(seed_v: int, days: int, hashes_every: int) -> Array:
@@ -98,6 +99,65 @@ func test_homes_and_jobs_are_consistent(t) -> void:
 		var home := pp.h_home[h]
 		if home >= 0:
 			t.check(b.alive(home) and b.types[home] == KDefs.B_HOUSE and b.household[home] == h, "household %d and its house disagree" % h)
+
+
+## Hiring searches outward along the roads from each workplace: a hire's commute is the road distance from
+## the family's door to the workplace, never beyond the longest commute, and no one left without work lives
+## nearer to a workplace than the farthest person it hired.
+func test_jobs_go_to_the_nearest_job_seekers(t) -> void:
+	var r: Array = _run(1, 300, 300)
+	var sim: KSim = r[0]
+	var pp := sim.people
+	var b := sim.buildings
+	for k in 12:
+		KPopulation.arrive_family(sim)   # more people looking for work than places, so some are passed over
+	for p in pp.person_capacity():
+		pp.p_job[p] = -1
+		pp.p_commute[p] = 0
+	KLabour.assign(sim)
+	var y := KDefs.DAYS_PER_YEAR
+	var seekers := PackedInt32Array()   # door tiles of adults of working age still without work
+	var hires := {}                     # workplace -> [[person, door tile], ...]
+	for p in pp.person_capacity():
+		if pp.p_alive[p] != 1:
+			continue
+		var years := (sim.day - pp.p_birth[p]) / y
+		if years < KDefs.WORK_MIN_YEARS or years > KDefs.WORK_MAX_YEARS:
+			continue
+		# The family's door on the road: its house's access tile, or the green's while it camps.
+		var h := pp.p_house[p]
+		var home := pp.h_home[h]
+		var door := b.access[sim.green_id]
+		if home >= 0:
+			var lived_in := b.types[home] == KDefs.B_HOUSE and b.state[home] == KBuildings.ST_ACTIVE and b.household[home] == h
+			door = b.access[home] if lived_in else -1
+		var job := pp.p_job[p]
+		if job < 0:
+			if door >= 0:
+				seekers.append(door)
+			continue
+		t.check(door >= 0, "person %d was hired from a home the hiring cannot reach" % p)
+		if not hires.has(job):
+			hires[job] = []
+		(hires[job] as Array).append([p, door])
+	var compared := 0
+	var farthest := 0
+	for w: int in hires:
+		var field := sim.roads.distance_field(PackedInt32Array([b.access[w]]), KDefs.MAX_COMMUTE)
+		var far := 0
+		for pair: Array in hires[w]:
+			var p: int = pair[0]
+			t.eq(pp.p_commute[p], field[int(pair[1])], "person %d: commute against the road distance from home to work" % p)
+			far = maxi(far, pp.p_commute[p])
+		t.check(far <= KDefs.MAX_COMMUTE, "building %d hired beyond the longest commute" % w)
+		for door in seekers:
+			if field[door] >= 0:
+				compared += 1
+				t.check(field[door] >= far, "building %d passed over a job seeker %d steps away for one %d steps away" % [w, field[door], far])
+		farthest = maxi(farthest, far)
+	t.check(seekers.size() > 0 and compared > 0, "no job seeker was left within reach of a workplace, so nothing was compared")
+	t.check(farthest > 0, "every hire lived at the workplace's door, so nothing was compared")
+	t.note("%d workplaces hired, longest commute %d tiles, %d people left without work, %d comparisons" % [hires.size(), farthest, seekers.size(), compared])
 
 
 ## Young singles of two households marry and share one household; a brother and sister never marry.

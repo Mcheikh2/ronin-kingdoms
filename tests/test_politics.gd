@@ -1,7 +1,8 @@
 extends RefCounted
 ## Political events, the council and charters: petitions arrive and wait for a decision, a decision
 ## applies its effects exactly once, harsh policy costs approval, charters need their requirements, and
-## the game ends in famine when the stores are empty and the people hungry.
+## the game ends in famine when the stores are empty and the people hungry, in revolt when unrest reaches
+## 100, and when everyone has left.
 
 
 func _clone(sim: KSim) -> KSim:
@@ -98,3 +99,39 @@ func test_famine_ends_the_game(t) -> void:
 	sim.progress.continued = true
 	t.check(sim.step_day(), "the player may play on after the end")
 	t.note("the famine ended the game on day %d" % sim.progress.outcome_day)
+
+
+func test_revolt_ends_the_game(t) -> void:
+	var sim := KSim.new()
+	sim.new_game(7)
+	var pol := sim.politics
+	pol.unrest = 90.0
+	var days := 0
+	while sim.progress.outcome == KProgression.OUTCOME_NONE and days < 60:
+		pol.approval.fill(0.0)   # no faction stands behind the council
+		sim.step_day()
+		days += 1
+	t.eq(sim.progress.outcome, KProgression.OUTCOME_REVOLT, "outcome with no support and unrest rising")
+	t.check(pol.unrest >= 100.0, "the revolt came before unrest reached 100 (%.1f)" % pol.unrest)
+	t.check(sim.game_over(), "the game goes on after a revolt")
+	t.check(not sim.step_day(), "a day passed after the end")
+	t.note("unrest went from 90 to the revolt in %d days" % days)
+
+
+func test_an_empty_valley_ends_the_game(t) -> void:
+	var sim := KSim.new()
+	sim.new_game(7)
+	var pp := sim.people
+	var tries := 0
+	while sim.progress.outcome == KProgression.OUTCOME_NONE and tries < 20:
+		for h in pp.household_capacity():
+			if pp.h_alive[h] == 1:
+				sim.household_leaves(h, "left the valley")
+		t.eq(pp.population, 0, "people left behind when every family left")
+		sim.step_day()   # a family may still come by the old road that day; then it leaves too
+		tries += 1
+	t.eq(sim.progress.outcome, KProgression.OUTCOME_ABANDONED, "outcome of an empty valley")
+	t.eq(pp.population, 0, "people in the valley it calls abandoned")
+	t.check(sim.game_over(), "the game goes on in an empty valley")
+	t.check(not sim.step_day(), "a day passed after the end")
+	t.note("abandoned on day %d after %d round(s) of leaving" % [sim.progress.outcome_day, tries])
