@@ -4,6 +4,9 @@ extends Control
 ## bar, the info label for the selected building or the chosen tool, the chronicle ticker, the reeve's
 ## notes and short messages. It reads the simulation a few times a second and sends commands to KGame.
 
+## The top bar's narrowest width changed (a longer name or a wider figure).
+signal top_width_changed
+
 var game: KGame
 var _top: PanelContainer
 var _name_label: Label
@@ -116,6 +119,7 @@ func _build_top() -> void:
 	_top.offset_left = 8.0
 	_top.offset_right = -8.0
 	_top.offset_top = 6.0
+	_top.minimum_size_changed.connect(top_width_changed.emit)
 	add_child(_top)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
@@ -164,6 +168,11 @@ func _build_top() -> void:
 	panels.add_child(_glyph_button("chronicle", "Chronicle (F4)", game.panels.toggle.bind("chronicle")))
 	panels.add_child(_glyph_button("menu", "Menu (Esc)", game.menus.show_pause))
 	row.add_child(panels)
+
+
+## The top bar's narrowest width at interface size 100%, its margins included, in interface units.
+func top_min_width() -> float:
+	return _top.get_combined_minimum_size().x + _top.offset_left - _top.offset_right
 
 
 func _build_left() -> void:

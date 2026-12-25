@@ -150,7 +150,7 @@ Settings are changed in the game (title screen or pause menu, Settings) and kept
 | `audio` | `master`, `music`, `sfx` | 0.0 to 1.0 | 0.8, 0.55, 0.8 |
 | `video` | `window_mode` | 0 windowed, 1 fullscreen, 2 exclusive fullscreen | 0 |
 | `video` | `resolution` | `Vector2i(w, h)`, one of 1280x720, 1366x768, 1600x900, 1920x1080, 2560x1440 | 1600x900 |
-| `video` | `ui_scale` | 0.8 to 1.5 | 1.0 |
+| `video` | `ui_scale` | 0.8 to 1.5; a window too narrow for the top bar at that size gets the largest size that fits (85% at 1280 wide, 90% at 1366, at most 105% at 1600) | 1.0 |
 | `game` | `tutorial` | `true` or `false` | `true` |
 
 A missing, damaged or hand-edited file never stops the game: each value is checked and falls back to its
@@ -173,7 +173,8 @@ foreign or newer file with one sentence saying why, and the running game is left
 * Tested on **Windows 11** only (Godot 4.5.1, NVIDIA GeForce RTX 5070 Ti, AMD Ryzen 9 7900X). Linux and
   macOS should work with the same Godot version but were not tried.
 * Graphics: Godot's Compatibility renderer, which needs OpenGL 3.3.
-* A window of at least 1280 x 720 is expected; the interface was laid out at 1600 x 900.
+* A window of at least 1280 x 720 is expected; the interface was laid out at 1600 x 900 and is drawn
+  smaller in narrower windows (85% at 1280 x 720, seen in a window by the review).
 * Memory: the headless benchmark process reported 35-44 MB of static memory (Godot's own count) for
   towns of 500 to 5,000 inhabitants; the windowed game was not measured.
 

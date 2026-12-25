@@ -108,6 +108,7 @@ func _ready() -> void:
 		ui_root.add_child(c)
 	get_viewport().size_changed.connect(_layout_ui)
 	Settings.changed.connect(_layout_ui)
+	hud.top_width_changed.connect(_layout_ui, CONNECT_DEFERRED)
 	_layout_ui()
 	_start_menu()
 	Sfx.start_music()
@@ -131,6 +132,13 @@ func _notification(what: int) -> void:
 func _layout_ui() -> void:
 	var s: float = Settings.ui_scale
 	var vp := get_viewport().get_visible_rect().size
+	# The top bar keeps the town's figures and every ledger button in one row. A window too narrow for it at
+	# the chosen interface size (1280 or 1366 wide at 100%, or 1600 at 125%) gets a smaller interface
+	# instead of a bar that runs off the screen; the size steps by 5% so changing figures do not make it
+	# breathe.
+	var need := hud.top_min_width()
+	if need * s > vp.x:
+		s = maxf(0.5, floorf(vp.x / need * 20.0) / 20.0)
 	ui_layer.scale = Vector2(s, s)
 	ui_root.position = Vector2.ZERO
 	ui_root.size = vp / s

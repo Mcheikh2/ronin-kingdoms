@@ -413,6 +413,38 @@ func test_ledgers_and_map_views(t) -> void:
 	await _finish(t, game)
 
 
+## The smaller windows the settings offer: the top bar, with every ledger button, stays on the screen.
+func test_the_top_bar_fits_narrow_windows(t) -> void:
+	var game: KGame = await _boot(t)
+	game.new_game(7)
+	game.step_days(400, KAutoplay.new())
+	await t.process_frame
+	var size0: Vector2i = t.root.size
+	for res: Vector2i in [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900)]:
+		t.root.size = res
+		for k in 3:
+			await t.process_frame
+		var s := game.ui_layer.scale.x
+		var right := game.hud._top.get_global_rect().end.x * s
+		t.check(right <= float(res.x) + 0.5, "at %dx%d the top bar ends at %.0f px, off the screen" % [res.x, res.y, right])
+		t.note("%dx%d: interface at %d%%, top bar ends at %.0f px" % [res.x, res.y, roundi(s * 100.0), right])
+	# The largest interface size asked for in a 1600-wide window is kept only as far as the bar fits.
+	var scale0: float = Settings.ui_scale
+	Settings.ui_scale = 1.5
+	Settings.changed.emit()
+	await t.process_frame
+	var s15 := game.ui_layer.scale.x
+	var right15 := game.hud._top.get_global_rect().end.x * s15
+	t.check(right15 <= 1600.5, "at 150%% the top bar ends at %.0f px, off the screen" % right15)
+	t.check(s15 > 1.0, "asking for a larger interface left it at %d%%" % roundi(s15 * 100.0))
+	t.note("1600x900 at 150%% asked: interface at %d%%, top bar ends at %.0f px" % [roundi(s15 * 100.0), right15])
+	Settings.ui_scale = scale0
+	Settings.changed.emit()
+	t.root.size = size0
+	await t.process_frame
+	await _finish(t, game)
+
+
 func test_council_card_waits_for_an_answer(t) -> void:
 	var game: KGame = await _boot(t)
 	game.new_game(1)
