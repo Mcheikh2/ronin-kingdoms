@@ -1,5 +1,8 @@
 # Verification
 
+> This is the builder's own record for 0.1.0. The independent review of the same day, its fixes (0.1.1)
+> and the figures that changed (59 tests, the example's state hash) are in [../VERIFICATION.md](../VERIFICATION.md).
+
 What was run to check Ronin: Kingdoms 0.1.0, on 2026-12-25, and what each run showed. All runs used
 Godot 4.5.1-stable (official) on Windows 11 (AMD Ryzen 9 7900X, NVIDIA GeForce RTX 5070 Ti), through the
 studio wrapper `tools/godot-iso.sh`, which gives Godot a private data folder inside the project. Commands

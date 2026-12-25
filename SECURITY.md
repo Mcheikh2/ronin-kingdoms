@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the newest release (currently 0.1.0) receives fixes.
+Only the newest release (currently 0.1.1) receives fixes.
 
 ## What the game trusts and what it does not
 

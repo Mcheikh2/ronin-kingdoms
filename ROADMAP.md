@@ -9,8 +9,10 @@ matters.
    that is a 20-35 ms hitch at each day change on the test machine (docs/BENCHMARKS.md). Running the
    systems of a day in slices across the frames of that day would keep frames smooth.
 2. **Balance from human games.** The numbers were tuned against the scripted player over a handful of
-   seeds. Notes from real games (what felt slow, what was never needed) are the next input. Some valleys
-   (seed 42 in a smoke run) are slower to reach the city charter.
+   seeds. Notes from real games (what felt slow, what was never needed) are the next input. In the
+   review's soak (VERIFICATION.md, `tests/review/soak.gd`) the scripted player won the city charter on 2
+   of 13 valleys within 13 years and starved on 3, two of them (seeds 77 and 20261225) in the second
+   summer: the first year deserves a look before anything else.
 3. **A readable production-chain view in large towns.** Tags no longer cover one another, but threads
    cross; grouping by store or showing one chain at a time would help.
 4. **Tests on Linux and macOS.** The project should run unchanged; it has only been run on Windows 11.

@@ -12,24 +12,27 @@
   "license": "MIT (code) + CC BY 4.0 (assets)",
   "roles": ["Godot engineer", "Simulation engineer", "Economy designer", "Technical artist"],
   "status": "playable-slice",
-  "status_note": "2026-12-25, version 0.1.0. The whole loop (found a valley, build, grow, trade, answer the council, win the city charter or lose to famine, revolt or abandonment, save and load) works: 55 headless tests pass (including the real main scene driven by mouse and key events pushed into its window) and a windowed capture tour played thirteen years of one valley. Balance was tuned against the built-in scripted player only, not against human games. Runs from source with Godot 4.5.1 (no export templates on the build machine).",
+  "status_note": "2026-12-25, version 0.1.1 (0.1.0 plus the fixes of the independent review). The whole loop (found a valley, build, grow, trade, answer the council, win the city charter or lose to famine, revolt or abandonment, save and load) works: 59 headless tests pass (including the real main scene driven by mouse and key events pushed into its window and resized to the smaller offered windows) and a windowed capture tour played thirteen years of one valley. Balance was tuned against the built-in scripted player only, and it is hard on that player: in the review's 13-valley soak 2 valleys won the city charter in 13 years and 3 starved. Runs from source with Godot 4.5.1 (no export templates on the build machine).",
   "working": [
     "Valleys generated from a seed (a number or words) with Ronin WorldKit; same seed, same valley; every valley tried is playable (test_terrain)",
-    "Roads, bridges that cost planks, walkers on the shortest road path, hiring by distance along the roads (test_roads, test_population)",
+    "Roads, bridges that cost planks, walkers on the shortest road path (test_roads); hiring of the nearest job seekers along the roads, each commute the road distance from home to work (test_population, added by the review)",
     "Production chains conserve goods: two years of play balance to the unit in the ledger; recipes; stock limits (test_economy)",
     "Market prices from supply and demand, daily movement within bounds, council price caps, caravans trading surplus (test_market)",
     "Individual inhabitants and families: deterministic per seed and decisions, births/deaths/arrivals/departures add up, marriages join households, homes and jobs consistent (test_population)",
     "Seasons and weather: 120-day year, cold snowy winters, fuel and fishing by season, crops grow in spring and summer and are harvested in autumn (test_seasons)",
-    "Council petitions wait for a decision and apply once; heavy taxes cost approval; charters need their requirements; famine ends the game (test_politics)",
+    "Council petitions wait for a decision and apply once; heavy taxes cost approval; charters need their requirements; famine, revolt and an empty valley end the game (test_politics; revolt and abandonment tests added by the review)",
     "Saves: round trip, identical continuation for two years after loading, refusal of truncated, damaged, foreign, newer-version, wrong-typed and out-of-range files, atomic writes with a .bak backup (test_save)",
     "Music and nine sound effects synthesised at start-up, checked numerically for clipping, DC offset and clicks (test_audio)",
     "Multi-year growth under the scripted player: seed 1 wins the town charter on day 324 and the city charter on day 873, deterministically (test_autoplay)",
-    "Interface on the real main scene: title screen, founding, tools, roads, houses, demolish, speed and pause, four ledgers, soil and production-chain views, council card, save/load slot screens, end screens, settings persistence and bad settings files (test_ui)",
+    "Interface on the real main scene: title screen, founding, tools, roads, houses, demolish, speed and pause, four ledgers, soil and production-chain views, council card, save/load slot screens, end screens, settings persistence and bad or hostile settings files, the top bar in 1280 x 720 and 1366 x 768 windows (test_ui)",
     "Mouse and key events pushed into the window's viewport reach the map through the interface: R and a drag lay a road, H and a click place a house, right click drops the tool, the wheel zooms, a build-bar click does not build under the button (test_ui)",
     "Windowed play of thirteen years of seed 7 through the controller's functions, with 12 screenshots and frame timings (capture tour)",
     "Tick benchmark on synthetic towns of about 500, 2,000 and 5,000 inhabitants (tests/bench_ticks.gd)",
     "Headless example that grows a village and prints a deterministic state hash (examples/headless_village.gd, run twice, identical)",
-    "Fresh clone of commit 5d69ad4 used as the README says: import (exit 0), 55 tests passed, example with the same state hash, a windowed launch for 300 frames without errors"
+    "Independent review: a fresh clone of commit 9cdfa60 imported (exit 0), passed its 55 tests and ran its game window for 600 frames without errors; benchmark, example hash and capture tour gave the builder's figures (VERIFICATION.md)",
+    "Settings files are checked line by line before Godot parses them; a planted file naming a script is refused when the real game starts and the script does not run (test_ui, review launch, docs/screenshots/review-settings-refused.png)",
+    "Saves: a 0.1.0 save loads in 0.1.1; 400 checksum-valid single-value changes of a save were refused or played 30 days without an engine or script error (tests/review/save_fuzz.gd)",
+    "Thirteen valleys played for thirteen years by the scripted player with the books balanced every year and no engine or script errors (tests/review/soak.gd)"
   ],
   "missing": [
     "Exported binaries: export templates are not installed on the build machine; the release is the source tree run with Godot 4.5.1"
@@ -37,19 +40,22 @@
   "untested": [
     "Play by a person with a physical mouse and keyboard (events were pushed into the viewport by a test; the tour calls controller functions)",
     "Audio by ear (checked numerically only)",
-    "Fullscreen modes, other resolutions and interface sizes on screen (settings round trip is tested, layouts were not captured)",
+    "Fullscreen modes, 1920 x 1080 and 2560 x 1440 windows, and interface sizes other than 100% on screen (1280 x 720 was captured in a window; 1366 x 768 and 150% were checked headless only)",
     "Linux, macOS, other graphics cards and integrated graphics",
     "Cross-platform determinism of the state hash",
     "Towns above about 500 inhabitants grown by play in a window",
+    "Balance for people (only the scripted player was measured)",
     "The CI workflow (.github/workflows/ci.yml), never run"
   ],
   "known_limitations": [
     "One simulated day is computed in one frame: on the test machine a day takes about 20-35 ms at 2,000 inhabitants and 60-165 ms at 5,000 (synthetic fixture), a visible hitch at each day change in very large towns",
     "Goods live in town-wide stores with a storage reach; no carriers move goods; walkers are a visual sample of real workers",
-    "Balance tuned against the scripted player; some valleys are slower (seed 42 had not reached the city charter by year 13 in a smoke run)",
-    "The production-chain view gets crowded in large towns: tags are kept apart but threads cross",
+    "Balance tuned against the scripted player and hard on it: of 13 valleys played for 13 years, 2 won the city charter, 8 stayed towns and 3 starved (two in their second summer)",
+    "The production-chain view gets crowded in large towns: tags are kept apart but threads cross and markers can cover tags",
     "English only; no gamepad; keys cannot be rebound",
-    "The treasury may run up to 200 gold into debt before wages stop (by design)"
+    "Wages stop only once the treasury is more than 200 gold in debt and a day's wages are paid whole, so the debt can reach several hundred gold (-882 in the review's runs)",
+    "In windows narrower than the top bar the interface is drawn smaller (85% at 1280 x 720); interface sizes above 100% are kept only as far as the bar fits",
+    "Event ticker lines are clipped at the panel's edge"
   ],
   "dependencies": [
     "Godot 4.5.1, standard build (to run; not bundled)",
@@ -63,13 +69,13 @@
   "build": {
     "ran": true,
     "ok": true,
-    "command": "git archive --format=zip --prefix=ronin-kingdoms-0.1.0/ -o ../../builds/ronin-kingdoms/ronin-kingdoms-0.1.0-source.zip HEAD",
-    "artifact": "builds/ronin-kingdoms/ronin-kingdoms-0.1.0-source.zip",
+    "command": "git archive --format=zip --prefix=ronin-kingdoms-0.1.1/ -o ../../builds/ronin-kingdoms/ronin-kingdoms-0.1.1-source.zip HEAD",
+    "artifact": "builds/ronin-kingdoms/ronin-kingdoms-0.1.1-source.zip",
     "date": "2026-12-25"
   },
   "tests": {
     "ran": true,
-    "passed": 55,
+    "passed": 59,
     "failed": 0,
     "skipped": 0,
     "command": "godot --headless --path . -s res://tests/run_tests.gd",
@@ -77,18 +83,21 @@
     "date": "2026-12-25"
   },
   "screenshots": [
-    { "file": "docs/screenshots/01-title.png", "caption": "Title screen over the backdrop valley grown by the scripted player", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
+    { "file": "docs/screenshots/01-title.png", "caption": "Title screen over the backdrop valley (seed 2) grown for 250 days by the scripted player", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/02-new-valley.png", "caption": "A new valley (seed 7): six founding families camp on the green; the first reeve's note", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/03-early-village.png", "caption": "Early village in summer of year 2 with roads, houses, fields and mills; the house tool's label", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/04-production-chains.png", "caption": "Production-chain view: threads from workplaces to stores and workshops, output per day", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
-    { "file": "docs/screenshots/05-winter.png", "caption": "Winter of year 2: snow on fields and roofs, chimney smoke, falling snow", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
+    { "file": "docs/screenshots/05-winter.png", "caption": "Winter of year 2: snow on fields, trees and roofs, chimney smoke, falling snow", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/06-market-and-prices.png", "caption": "Market and prices ledger: stock, prices against usual, demand, trade orders, treasury books, caravans", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/07-council-petition.png", "caption": "A council petition (bandits on the old road) waiting for the player's answer", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/08-charters.png", "caption": "Charters ledger in year 6: the town and the city charter's requirements", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/09-city-charter.png", "caption": "Victory in year 12: the city charter is granted (462 inhabitants)", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/10-late-town.png", "caption": "The city in summer of year 13 during a drought, 465 inhabitants", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
     { "file": "docs/screenshots/11-chronicle-charts.png", "caption": "Chronicle ledger: population, contentment, treasury, food and work over thirteen years", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
-    { "file": "docs/screenshots/12-settings.png", "caption": "Settings from the pause menu, kept in user://settings.cfg", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" }
+    { "file": "docs/screenshots/12-settings.png", "caption": "Settings from the pause menu, kept in user://settings.cfg", "kind": "godot", "command": "godot --path . --resolution 1600x900 -- --ronin-shots=<absolute folder> --ronin-perf=<absolute file>" },
+    { "file": "docs/screenshots/review-settings-refused.png", "caption": "Review: a planted settings file naming a script is refused at start-up; defaults used, the script did not run", "kind": "godot", "command": "godot --path . -s res://tests/review/review_shots.gd -- --out=<absolute folder> --what=settings (after planting user://settings.cfg, see docs/screenshots/README.md)" },
+    { "file": "docs/screenshots/review-save-refused-1280x720.png", "caption": "Review: a truncated save refused at 1280 x 720, the running game unchanged; the whole top bar fits", "kind": "godot", "command": "godot --path . -s res://tests/review/review_shots.gd -- --out=<absolute folder> --what=save (settings.cfg chooses 1280 x 720)" },
+    { "file": "docs/screenshots/review-market-1280x720.png", "caption": "Review: the market ledger in a 1280 x 720 window", "kind": "godot", "command": "godot --path . -s res://tests/review/review_shots.gd -- --out=<absolute folder> --what=save (same run)" }
   ],
   "performance": [
     { "metric": "Simulated day, about 500 inhabitants (synthetic fixture town)", "value": "mean 4.60 ms, median 4.25 ms, p95 7.30 ms, max 8.28 ms", "method": "tests/bench_ticks.gd: 20 settling days, then 60 days timed one by one around KSim.step_day; headless, Godot 4.5.1, AMD Ryzen 9 7900X, Windows 11, shared machine; docs/benchmarks/ticks-final.txt", "date": "2026-12-25" },
@@ -97,16 +106,31 @@
     { "metric": "Frame time, grown town (465 inhabitants, 238 buildings), 1600x900, vsync on, speed 1", "value": "mean 6.00 ms, median 5.56 ms, 345 draw calls", "method": "capture tour --ronin-perf, 300 frames, RoninBench and Godot's draw-call monitor; NVIDIA GeForce RTX 5070 Ti, Compatibility renderer; docs/benchmarks/frame-timing-final.txt", "date": "2026-12-25" },
     { "metric": "Frame time, same town, vsync off, everything shown", "value": "3.85 ms a frame", "method": "capture tour probe: 30 frames to settle, 120 frames timed by the wall clock; docs/benchmarks/frame-timing-final.txt", "date": "2026-12-25" },
     { "metric": "Frame time before the art atlas (418 inhabitants, 236 buildings), vsync on, speed 1", "value": "mean 34.72 ms, 2,598 draw calls", "method": "same capture tour measurement on the earlier renderer; docs/benchmarks/frame-timing-before-atlas.txt", "date": "2026-12-25" },
-    { "metric": "Full test suite duration", "value": "100.8 s for 55 tests", "method": "tests/last-run.txt", "date": "2026-12-25" }
+    { "metric": "Full test suite duration", "value": "99.4 s for 59 tests", "method": "tests/last-run.txt", "date": "2026-12-25" },
+    { "metric": "Simulated day, review re-run of the same benchmark", "value": "mean 3.77 ms (500), 25.36 ms (2,000), 69.37 ms (5,000); p95 4.89 / 30.21 / 88.90 ms", "method": "tests/bench_ticks.gd by the independent review on the same machine, with other agents' Godot benchmarks running at the same time; VERIFICATION.md", "date": "2026-12-25" },
+    { "metric": "Frame time, grown town, review re-run of the capture tour", "value": "mean 5.98 ms at speed 1 and 5.57 ms at speed 3 (vsync on), 2.28 ms with vsync off, 346 draw calls", "method": "capture tour --ronin-perf by the independent review; VERIFICATION.md", "date": "2026-12-25" }
   ],
   "blockers": [],
   "next_milestones": [
     "Spread a day's computation over several frames to remove the hitch in very large towns",
-    "Balance from human games; slower valleys such as seed 42",
+    "Balance from human games; a first year the scripted player survives on every valley (seeds 77 and 20261225 starve in their second summer)",
     "A clearer production-chain view in large towns",
     "Run and test on Linux and macOS",
     "Exported builds once export templates are available"
   ],
-  "review": { "verdict": "not reviewed", "by": "", "date": "", "open_issues": [] },
+  "review": {
+    "verdict": "verified-with-issues",
+    "by": "verify agent, wave 2",
+    "date": "2026-12-25",
+    "open_issues": [
+      "medium: balance against the scripted player - of 13 valleys over 13 years 2 won the city charter and 3 starved (two in their second summer); human play untested",
+      "medium: one simulated day is computed in one frame, 60-70 ms at 5,000 people, a hitch in very large towns",
+      "low: the treasury's debt goes far past the -200 at which wages stop (to -882 gold) because a day's wages are paid whole; documented, not changed",
+      "low: event ticker lines are clipped at the panel edge without an ellipsis",
+      "low: interface sizes 125% and 150% give 105% in a 1600-wide window (kept only as far as the top bar fits) while the settings screen shows the chosen size",
+      "low: production-chain markers can cover output tags in a crowded view",
+      "untested: human play, audio by ear, fullscreen, 1920/2560 windows, Linux/macOS, cross-platform determinism, CI"
+    ]
+  },
   "updated": "2026-12-25"
 }

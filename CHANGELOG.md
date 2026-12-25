@@ -5,7 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Fixes from the independent review of 2026-12-25 (VERIFICATION.md).
+Nothing yet.
+
+## [0.1.1] - 2026-12-25
+
+Fixes from the independent review of 2026-12-25 (VERIFICATION.md). Saves of 0.1.0 load unchanged (the
+save format did not change); the example's state hash differs because a save records the game's version.
 
 ### Security
 

@@ -14,8 +14,8 @@ godot --headless --path . -s res://examples/headless_village.gd -- --seed=7 --ye
 
 Options: `--seed=N` (default 7), `--years=N` (1 to 40, default 6).
 
-Output of that command on 2026-12-25 (Godot 4.5.1, Windows 11); two runs printed identical text,
-including the state hash:
+Output of that command for version 0.1.1 on 2026-12-25 (Godot 4.5.1, Windows 11); two runs printed
+identical text, including the state hash:
 
 ```text
 Buheiseth (seed 7): 26 founders camp on the green.
@@ -33,8 +33,10 @@ Last events:
   Winter 28, Year 6  The granary is finished.
   Winter 29, Year 6  A cottage fell back to a hut.
   Spring 1, Year 7  Spring begins.
-State hash on Spring 1, Year 7: eb27c0df54601737f6a0e43ac2a00f33d6be5d0acf4036a377795be101f2cba5
+State hash on Spring 1, Year 7: becb1340b4241220e5d3c69a239a9ab5c2ecd411a6642f1bcc71f1e0ea36012f
 ```
 
-The state hash is the SHA-256 of the bytes a save of that day would contain. Whether it is the same on other operating systems
-or processors has not been tested.
+The state hash is the SHA-256 of the bytes a save of that day would contain. A save records the game's
+version, so the hash changes with each version while the village does not: version 0.1.0 printed the same
+chronicle with the hash `eb27c0df54601737f6a0e43ac2a00f33d6be5d0acf4036a377795be101f2cba5`. Whether the
+hash is the same on other operating systems or processors has not been tested.
