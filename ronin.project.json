@@ -129,7 +129,8 @@
       "low: event ticker lines are clipped at the panel edge without an ellipsis",
       "low: interface sizes 125% and 150% give 105% in a 1600-wide window (kept only as far as the top bar fits) while the settings screen shows the chosen size",
       "low: production-chain markers can cover output tags in a crowded view",
-      "untested: human play, audio by ear, fullscreen, 1920/2560 windows, Linux/macOS, cross-platform determinism, CI"
+      "low: a hand-made save that passes every check is loaded even if its cross-references disagree (for example a household's member count, recounted the next day); 283 fuzzed saves played 30 days without an error",
+      "untested: human play, audio by ear, fullscreen, 1920/2560 windows, Linux/macOS, other GPUs, cross-platform determinism, CI"
     ]
   },
   "updated": "2026-12-25"

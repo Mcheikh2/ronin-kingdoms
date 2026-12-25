@@ -15,8 +15,10 @@ someone sending a player a file) could change are:
   type and length and the range of every index before anything replaces the running game. Engine objects
   are never decoded from a save. The tests refuse truncated, damaged, foreign, newer, wrong-typed and
   out-of-range files (`tests/test_save.gd`). Note that the checksum detects damage, not tampering: a
-  hand-made save that passes every check is a valid game state, which is acceptable for a single-player
-  game.
+  hand-made save that passes every check is loaded and played even if some of its cross-references
+  disagree (for example a household's member count, which the next day's count corrects). This is
+  acceptable for a single-player game; in the review, 283 changed saves that passed the checks each
+  played 30 days without an error (VERIFICATION.md).
 * **Settings** (`user://settings.cfg`). Read as text and checked line by line before Godot's parser sees
   it: every line must be blank, a `;` comment, a `[section]` or `key = value` with a number, `true` or
   `false`, a plain string or a `Vector2i`; any other file is ignored and the defaults are used. Every value

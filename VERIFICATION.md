@@ -175,7 +175,8 @@ warning markers sit on top of some tags.
 | `096c660` | Interface drawn smaller when the top bar does not fit (1280 x 720, 1366 x 768, 125-150% at 1600) | new test at three window sizes and 150% (fails on the old code: bar ends at 1,453 px); review picture at 1280 x 720 |
 | `07b53e7` | Tests for hiring by road distance (fails if the search is reversed), revolt and an empty valley | 59 tests |
 | `2958a48` | Recaptured pictures, review pictures, README (data folder `Ronin- Kingdoms`, treasury debt, balance as measured), CHANGELOG, DECISIONS D-29 to D-33, review probes in `tests/review/` | - |
-| this commit | Version 0.1.1, this file, the manifest, STATUS, `tests/last-run.txt` | - |
+| `82780c6` | Version 0.1.1, this file, the manifest, STATUS, `tests/last-run.txt` | - |
+| last commit | SECURITY.md (which called a hand-made save that passes every check "a valid game state") and the manifest's open issues now name that limit as section 10 does; documentation only | - |
 
 Final test run (`godot --headless --path . -s res://tests/run_tests.gd > tests/last-run.txt`):
 **59 passed, 0 failed, 0 skipped in 99.4 s**, exit 0, no `ERROR` or `WARNING` line (the settings test
@@ -191,13 +192,14 @@ no longer reaches Godot's parser).
 | Low | Event ticker lines are clipped at the panel's edge without an ellipsis; long caravan lines lose their gold figure. |
 | Low | Interface sizes 125% and 150% are kept only as far as the top bar fits: at 1600 wide both give 105%, while the settings screen shows the size chosen. |
 | Low | In the production-chain view, warning and coin markers sit on top of some output tags (known: the view is crowded). |
-| Low | A hand-made save that passes every check may hold inconsistent cross-references (for example household member counts); the fuzz found no crash from single changes. Acceptable for a single-player game, as SECURITY.md says. |
+| Low | A hand-made save that passes every check may hold inconsistent cross-references (for example household member counts, which the next day's count corrects); the fuzz found no crash from single changes. Acceptable for a single-player game, as SECURITY.md says. |
 | Untested | Play by a person with a real mouse and keyboard, audio by ear, fullscreen modes, 1920 x 1080 and 2560 x 1440 windows, Linux and macOS, other GPUs, cross-platform determinism of the state hash, the CI workflow. |
 
 ## 11. Release artifact
 
-`builds/ronin-kingdoms/` was rebuilt from the commit that adds this file: a `git archive` of the source
-tree (`ronin-kingdoms-0.1.1-source.zip`) with `LICENSE`, `ASSETS_LICENSE.md` and
-`THIRD_PARTY_NOTICES.md` beside it, `SHA256SUMS.txt` and `BUILD.txt` (commit, date, exact command and the
-archive's own check: file list, import and tests from the extracted archive). The 0.1.0 archive of
-commit 9cdfa60 was deleted as stale. No executables: export templates are not installed (D-26).
+`builds/ronin-kingdoms/` was rebuilt from the review's last commit (its full hash is in `BUILD.txt`):
+a `git archive` of the source tree (`ronin-kingdoms-0.1.1-source.zip`) with `LICENSE`,
+`ASSETS_LICENSE.md` and `THIRD_PARTY_NOTICES.md` beside it, `SHA256SUMS.txt` and `BUILD.txt` (commit,
+date, exact command and the archive's own check: file list, import and tests from the extracted
+archive). The 0.1.0 archive of commit 9cdfa60 was deleted as stale. No executables: export templates
+are not installed (D-26).
